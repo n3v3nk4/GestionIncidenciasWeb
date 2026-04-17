@@ -1,9 +1,26 @@
-cd C:\Users\Nevenka\source\repos\GestionIncidenciasWeb\GestionIncidenciasWeb
-echo # Gestion de Incidencias Tecnicas > README.md
-echo. >> README.md
-echo Aplicacion web para la gestion y seguimiento de incidencias tecnicas. >> README.md
-echo. >> README.md
-echo ## Tecnologias >> README.md
-echo - C# ASP.NET Core MVC >> README.md
-echo - SQL Server >> README.md
-echo - Bootstrap 5 >> README.md
+
+---
+
+## 👤 Credenciales de Prueba
+
+| Rol | Email | Contraseña |
+|:---|:---|:---|
+| **Técnico** | juan.perez@empresa.com | tecnico123 |
+| **Administrador** | admin@empresa.com | admin123 |
+
+---
+
+## 🚀 Ejecutar el Proyecto
+
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/n3v3nk4/GestionIncidenciasWeb.git
+
+# 2. Abrir la solución en Visual Studio 2022
+
+# 3. Configurar la base de datos en appsettings.json
+
+# 4. Ejecutar migraciones
+Update-Database
+
+# 5. Ejecutar el proyecto (F5)
