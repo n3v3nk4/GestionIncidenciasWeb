@@ -1,0 +1,61 @@
+﻿@model GestionIncidenciasWeb.Models.Ticket
+
+@{
+    ViewData["Title"] = "Editar Ticket";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0">Editar Ticket @Model.NumeroTicket</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="FechaCreacion" />
+                        <input type="hidden" asp-for="UsuarioCreadorId" />
+
+                        <div class="mb-3">
+                            <label asp-for="Titulo" class="form-label"></label>
+                            <input asp-for="Titulo" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Descripcion" class="form-label"></label>
+                            <textarea asp-for="Descripcion" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="EstadoId" class="form-label"></label>
+                                    <select asp-for="EstadoId" class="form-control" asp-items="@(new SelectList(ViewBag.Estados, "Id", "Nombre"))"></select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="PrioridadId" class="form-label"></label>
+                                    <select asp-for="PrioridadId" class="form-control" asp-items="@(new SelectList(ViewBag.Prioridades, "Id", "Nombre"))"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TecnicoAsignadoId" class="form-label"></label>
+                            <select asp-for="TecnicoAsignadoId" class="form-control" asp-items="@(new SelectList(ViewBag.Tecnicos, "Id", "NombreCompleto"))">
+                                <option value="">Sin asignar</option>
+                            </select>
+                        </div>
+
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                            <a asp-action="AdminTickets" asp-controller="Home" class="btn btn-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

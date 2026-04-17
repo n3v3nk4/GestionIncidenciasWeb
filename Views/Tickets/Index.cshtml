@@ -1,0 +1,119 @@
+﻿@model IEnumerable<GestionIncidenciasWeb.Models.Ticket>
+
+@{
+    ViewData["Title"] = "Gestión de Incidencias";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1><i class="fas fa-ticket-alt"></i> Incidencias Técnicas</h1>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nueva Incidencia
+        </a>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>N° Ticket</th>
+                            <th>Título</th>
+                            <th>Estado</th>
+                            <th>Prioridad</th>
+                            <th>Creado por</th>
+                            <th>Técnico</th>
+                            <th>Fecha Creación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><span class="badge bg-secondary">@item.NumeroTicket</span></td>
+                                <td>@item.Titulo</td>
+                                <td>
+                                    @switch (item.Estado?.Nombre)
+                                    {
+                                        case "Abierto":
+                                            <span class="badge bg-warning text-dark">Abierto</span>
+                                            break;
+                                        case "En Proceso":
+                                            <span class="badge bg-info">En Proceso</span>
+                                            break;
+                                        case "Derivado":
+                                            <span class="badge bg-primary">Derivado</span>
+                                            break;
+                                        case "Cerrado":
+                                            <span class="badge bg-success">Cerrado</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@item.Estado?.Nombre</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @switch (item.Prioridad?.Nombre)
+                                    {
+                                        case "Baja":
+                                            <span class="badge bg-success">Baja</span>
+                                            break;
+                                        case "Media":
+                                            <span class="badge bg-info">Media</span>
+                                            break;
+                                        case "Alta":
+                                            <span class="badge bg-warning text-dark">Alta</span>
+                                            break;
+                                        case "Crítica":
+                                            <span class="badge bg-danger">Crítica</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@item.Prioridad?.Nombre</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@item.UsuarioCreador?.NombreCompleto</td>
+                                <td>
+                                    @if (item.TecnicoAsignado != null)
+                                    {
+                                        @item.TecnicoAsignado.NombreCompleto
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Sin asignar</span>
+                                    }
+                                </td>
+                                <td>@item.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info" title="Ver detalles">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js"></script>
+}

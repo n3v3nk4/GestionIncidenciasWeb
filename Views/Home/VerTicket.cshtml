@@ -1,0 +1,162 @@
+﻿@model GestionIncidenciasWeb.Models.Ticket
+
+@{
+    ViewData["Title"] = $"Ticket {Model?.NumeroTicket}";
+    var esTecnico = Context.Session.GetInt32("TecnicoId") != null;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            @if (Model == null)
+            {
+                <div class="alert alert-danger">
+                    <h4>Ticket no encontrado</h4>
+                    <p>El número de ticket ingresado no existe.</p>
+                    <a asp-action="Index" class="btn btn-primary">Volver al inicio</a>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow">
+                    <div class="card-header @(Model.Estado?.Nombre == "Cerrado" ? "bg-success" : "bg-info") text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-ticket-alt"></i> 
+                            Ticket @Model.NumeroTicket - @Model.Titulo
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Datos del solicitante -->
+                        @if (!string.IsNullOrEmpty(Model.NombreSolicitante))
+                        {
+                            <div class="alert alert-light border">
+                                <i class="fas fa-user-circle me-2"></i>
+                                <strong>Solicitante:</strong> @Model.NombreSolicitante
+                                <br />
+                                <i class="fas fa-envelope me-2"></i>
+                                <strong>Correo:</strong> @Model.CorreoSolicitante
+                            </div>
+                        }
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <p><strong>Estado:</strong> 
+                                    @if (Model.Estado != null)
+                                    {
+                                        <span class="badge @(Model.Estado.Nombre switch {
+                                            "Abierto" => "bg-warning text-dark",
+                                            "En Proceso" => "bg-info",
+                                            "Derivado" => "bg-primary",
+                                            "Cerrado" => "bg-success",
+                                            _ => "bg-secondary"
+                                        })">@Model.Estado.Nombre</span>
+                                    }
+                                </p>
+                                <p><strong>Prioridad:</strong> @(Model.Prioridad?.Nombre ?? "No especificada")</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Fecha creación:</strong> @(Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm"))</p>
+                                <p><strong>Técnico asignado:</strong> @(Model.TecnicoAsignado?.NombreCompleto ?? "Pendiente")</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <h6>Descripción:</h6>
+                            <div class="p-3 bg-light rounded">
+                                @(Model.Descripcion ?? "Sin descripción")
+                            </div>
+                        </div>
+
+                        <!-- Archivos adjuntos -->
+                        @if (Model.ArchivosAdjuntos != null && Model.ArchivosAdjuntos.Any())
+                        {
+                            <div class="mt-4">
+                                <h6><i class="fas fa-paperclip"></i> Archivos adjuntos:</h6>
+                                <div class="row">
+                                    @foreach (var archivo in Model.ArchivosAdjuntos)
+                                    {
+                                        <div class="col-md-4 mb-2">
+                                            <div class="card">
+                                                <div class="card-body p-2">
+                                                    @if (archivo != null)
+                                                    {
+                                                        @if (archivo.EsImagen)
+                                                        {
+                                                            <a href="@(archivo.RutaArchivo ?? "#")" target="_blank">
+                                                                <img src="@(archivo.RutaArchivo ?? "#")" class="img-fluid img-thumbnail" 
+                                                                     alt="@(archivo.NombreArchivo ?? "Imagen")" style="max-height: 100px;" />
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <i class="fas fa-file fa-3x text-secondary"></i>
+                                                        }
+                                                        <div class="mt-1 small">
+                                                            <a href="@(archivo.RutaArchivo ?? "#")" target="_blank" class="text-truncate d-block">
+                                                                @(archivo.NombreArchivo ?? "Archivo")
+                                                            </a>
+                                                            <span class="text-muted">
+                                                                @(archivo.Tamaño.HasValue ? (archivo.Tamaño.Value / 1024.0).ToString("0.0") : "0") KB
+                                                            </span>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Respuestas -->
+                        @if (Model.Respuestas != null && Model.Respuestas.Any())
+                        {
+                            <div class="mt-4">
+                                <h6><i class="fas fa-comments"></i> Respuestas:</h6>
+                                @foreach (var r in Model.Respuestas.OrderBy(r => r.Fecha))
+                                {
+                                    <div class="mb-2 p-2 @(r != null && r.EsTecnico ? "bg-light border-start border-primary" : "bg-white border-start border-secondary")">
+                                        <small class="text-muted">
+                                            @(r?.Fecha.ToString("dd/MM/yyyy HH:mm") ?? "") - 
+                                            @if (r != null && r.EsTecnico)
+                                            {
+                                                <span class="text-primary">Técnico</span>
+                                            }
+                                            else
+                                            {
+                                                <span>Usuario</span>
+                                            }
+                                        </small>
+                                        <p class="mb-0">@(r?.Contenido ?? "")</p>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mt-4 alert alert-info">
+                                No hay respuestas para este ticket.
+                            </div>
+                        }
+
+                        <!-- Botón de volver -->
+                        <div class="mt-4">
+                            @if (esTecnico)
+                            {
+                                <a asp-action="PanelTecnico" class="btn btn-secondary">
+                                    <i class="fas fa-tachometer-alt"></i> Volver al Panel
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-action="Index" class="btn btn-secondary">
+                                    <i class="fas fa-home"></i> Volver al inicio
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

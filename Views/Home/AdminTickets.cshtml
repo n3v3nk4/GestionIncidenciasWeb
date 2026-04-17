@@ -1,0 +1,372 @@
+﻿@model IEnumerable<GestionIncidenciasWeb.Models.Ticket>
+
+@{
+    ViewData["Title"] = "Panel de Administración";
+    var adminNombre = ViewBag.AdminNombre as string;
+    
+    // Cálculo de estadísticas
+    var totalTickets = Model.Count();
+    var ticketsAbiertos = Model.Count(t => t.EstadoId == 1);
+    var ticketsEnProceso = Model.Count(t => t.EstadoId == 2);
+    var ticketsDerivados = Model.Count(t => t.EstadoId == 3);
+    var ticketsCerrados = Model.Count(t => t.EstadoId == 4);
+    
+    var ticketsAlta = Model.Count(t => t.PrioridadId == 3);
+    var ticketsMedia = Model.Count(t => t.PrioridadId == 2);
+    var ticketsBaja = Model.Count(t => t.PrioridadId == 1);
+    var ticketsCritica = Model.Count(t => t.PrioridadId == 4);
+    
+    var ticketsConArchivos = Model.Count(t => t.ArchivosAdjuntos != null && t.ArchivosAdjuntos.Any());
+    var ticketsSinTecnico = Model.Count(t => t.TecnicoAsignadoId == null);
+    var tecnicosActivos = Model.Where(t => t.TecnicoAsignadoId != null).Select(t => t.TecnicoAsignadoId).Distinct().Count();
+    var tasaCierre = totalTickets > 0 ? (ticketsCerrados * 100 / totalTickets) : 0;
+}
+
+<div class="container mt-3">
+    <!-- Header compacto -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="fw-bold mb-0">
+                <i class="fas fa-chalkboard-user text-danger me-2"></i> 
+                Panel de Administración
+            </h3>
+            <small class="text-muted">Visión completa del sistema de gestión de incidencias</small>
+        </div>
+        <div>
+            <div class="dropdown d-inline-block">
+                <button class="btn btn-outline-danger btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-shield-alt me-1"></i> @(adminNombre?.Split(' ')[0] ?? "Admin")
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item text-danger" asp-action="LogoutAdmin"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjetas de Estadísticas - Compactas -->
+    <div class="row g-2 mb-3">
+        <div class="col-xl-2 col-md-3 col-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2 text-center">
+                    <i class="fas fa-ticket-alt text-primary fs-4"></i>
+                    <h5 class="mb-0 fw-bold mt-1">@totalTickets</h5>
+                    <small class="text-muted">Total</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-3 col-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2 text-center">
+                    <i class="fas fa-spinner text-info fs-4"></i>
+                    <h5 class="mb-0 fw-bold mt-1">@ticketsEnProceso</h5>
+                    <small class="text-muted">En Progreso</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-3 col-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2 text-center">
+                    <i class="fas fa-check-circle text-success fs-4"></i>
+                    <h5 class="mb-0 fw-bold mt-1">@ticketsCerrados</h5>
+                    <small class="text-muted">Cerrados</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-3 col-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2 text-center">
+                    <i class="fas fa-chart-line text-warning fs-4"></i>
+                    <h5 class="mb-0 fw-bold mt-1">@tasaCierre%</h5>
+                    <small class="text-muted">Tasa de cierre</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-3 col-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2 text-center">
+                    <i class="fas fa-exclamation-triangle text-danger fs-4"></i>
+                    <h5 class="mb-0 fw-bold mt-1">@(ticketsAlta + ticketsCritica)</h5>
+                    <small class="text-muted">Alta/Crítica</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-3 col-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2 text-center">
+                    <i class="fas fa-user-clock text-warning fs-4"></i>
+                    <h5 class="mb-0 fw-bold mt-1">@ticketsSinTecnico</h5>
+                    <small class="text-muted">Sin técnico</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Segunda fila compacta -->
+    <div class="row g-2 mb-3">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-danger">Crítica</span>
+                            <span class="badge bg-warning text-dark">Alta</span>
+                            <span class="badge bg-info">Media</span>
+                            <span class="badge bg-success">Baja</span>
+                        </div>
+                        <div>
+                            <span class="fw-bold">@ticketsCritica / @ticketsAlta / @ticketsMedia / @ticketsBaja</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div><i class="fas fa-paperclip text-info"></i> Adjuntos</div>
+                        <div class="fw-bold">@ticketsConArchivos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div><i class="fas fa-users text-primary"></i> Técnicos activos</div>
+                        <div class="fw-bold">@tecnicosActivos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div><i class="fas fa-calendar text-muted"></i> Actualizado</div>
+                        <div><small class="text-muted">@DateTime.Now.ToString("dd/MM HH:mm")</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráficos pequeños -->
+    <div class="row g-2 mb-3">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-2">
+                    <small class="fw-bold"><i class="fas fa-chart-pie text-primary me-1"></i> Por Estado</small>
+                </div>
+                <div class="card-body p-2">
+                    <canvas id="estadoChart" height="100"></canvas>
+                    <div class="row text-center small mt-2">
+                        <div class="col-3"><span class="badge bg-warning text-dark">@ticketsAbiertos</span></div>
+                        <div class="col-3"><span class="badge bg-info">@ticketsEnProceso</span></div>
+                        <div class="col-3"><span class="badge bg-primary">@ticketsDerivados</span></div>
+                        <div class="col-3"><span class="badge bg-success">@ticketsCerrados</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-2">
+                    <small class="fw-bold"><i class="fas fa-chart-bar text-success me-1"></i> Por Prioridad</small>
+                </div>
+                <div class="card-body p-2">
+                    <canvas id="prioridadChart" height="100"></canvas>
+                    <div class="row text-center small mt-2">
+                        <div class="col-3"><span class="badge bg-success">@ticketsBaja</span></div>
+                        <div class="col-3"><span class="badge bg-info">@ticketsMedia</span></div>
+                        <div class="col-3"><span class="badge bg-warning text-dark">@ticketsAlta</span></div>
+                        <div class="col-3"><span class="badge bg-danger">@ticketsCritica</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros compactos -->
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body p-2">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="🔍 Buscar...">
+                </div>
+                <div class="col-md-3">
+                    <select id="estadoFilter" class="form-select form-select-sm">
+                        <option value="all">Todos los estados</option>
+                        <option value="1">Abierto</option>
+                        <option value="2">En Proceso</option>
+                        <option value="3">Derivado</option>
+                        <option value="4">Cerrado</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select id="prioridadFilter" class="form-select form-select-sm">
+                        <option value="all">Todas las prioridades</option>
+                        <option value="1">Baja</option>
+                        <option value="2">Media</option>
+                        <option value="3">Alta</option>
+                        <option value="4">Crítica</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-secondary btn-sm w-100" onclick="resetFilters()">Limpiar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla compacta -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <small class="fw-bold"><i class="fas fa-list me-1"></i> Tickets</small>
+                <small class="text-muted">@totalTickets registros</small>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0" id="ticketsTable" style="font-size: 13px;">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Título</th>
+                            <th>Usuario</th>
+                            <th>Técnico</th>
+                            <th>Estado</th>
+                            <th>Prioridad</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderByDescending(t => t.Id))
+                        {
+                            <tr data-estado="@item.EstadoId" data-prioridad="@item.PrioridadId">
+                                <td><span class="badge bg-secondary">@item.NumeroTicket</span></td>
+                                <td>@(item.Titulo?.Length > 30 ? item.Titulo.Substring(0, 30) + "..." : item.Titulo)</td>
+                                <td>@(item.UsuarioCreador?.NombreCompleto?.Split(' ')[0] ?? "?")</td>
+                                <td>
+                                    @if (item.TecnicoAsignado != null)
+                                    {
+                                        <span class="badge bg-primary bg-opacity-10 text-primary">@item.TecnicoAsignado.NombreCompleto?.Split(' ')[0]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning bg-opacity-10 text-warning">Sin técnico</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge @(item.Estado?.Nombre switch {
+                                        "Abierto" => "bg-warning text-dark",
+                                        "En Proceso" => "bg-info",
+                                        "Derivado" => "bg-primary",
+                                        "Cerrado" => "bg-success",
+                                        _ => "bg-secondary"
+                                    })">@(item.Estado?.Nombre ?? "?")</span>
+                                </td>
+                                <td>
+                                    <span class="badge @(item.Prioridad?.Nombre switch {
+                                        "Baja" => "bg-success",
+                                        "Media" => "bg-info",
+                                        "Alta" => "bg-warning text-dark",
+                                        "Crítica" => "bg-danger",
+                                        _ => "bg-secondary"
+                                    })">@(item.Prioridad?.Nombre ?? "?")</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-controller="Tickets" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-controller="Tickets" asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger" title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                        <a asp-action="VerTicket" asp-route-id="@item.Id" class="btn btn-outline-info" title="Ver">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-white py-2">
+            <div class="d-flex justify-content-between">
+                <small class="text-muted"><i class="fas fa-chart-line"></i> Tasa de cierre: @tasaCierre%</small>
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportToExcel()"><i class="fas fa-file-excel"></i> Exportar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Gráfico de Estado
+    new Chart(document.getElementById('estadoChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Abierto', 'En Proceso', 'Derivado', 'Cerrado'],
+            datasets: [{
+                data: [@ticketsAbiertos, @ticketsEnProceso, @ticketsDerivados, @ticketsCerrados],
+                backgroundColor: ['#ffc107', '#0dcaf0', '#0d6efd', '#198754'],
+                borderWidth: 0
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 8, font: { size: 9 } } } } }
+    });
+
+    // Gráfico de Prioridad
+    new Chart(document.getElementById('prioridadChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Baja', 'Media', 'Alta', 'Crítica'],
+            datasets: [{
+                data: [@ticketsBaja, @ticketsMedia, @ticketsAlta, @ticketsCritica],
+                backgroundColor: ['#198754', '#0dcaf0', '#ffc107', '#dc3545'],
+                borderRadius: 4
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } } }
+    });
+
+    function filterTable() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const estado = document.getElementById('estadoFilter').value;
+        const prioridad = document.getElementById('prioridadFilter').value;
+        const rows = document.querySelectorAll('#ticketsTable tbody tr');
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const rowEstado = row.getAttribute('data-estado');
+            const rowPrioridad = row.getAttribute('data-prioridad');
+            row.style.display = (text.includes(search) && (estado === 'all' || rowEstado === estado) && (prioridad === 'all' || rowPrioridad === prioridad)) ? '' : 'none';
+        });
+    }
+
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('estadoFilter').value = 'all';
+        document.getElementById('prioridadFilter').value = 'all';
+        filterTable();
+    }
+
+    function exportToExcel() {
+        const table = document.getElementById('ticketsTable');
+        const blob = new Blob([table.outerHTML], { type: 'application/vnd.ms-excel' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'reporte_tickets.xls';
+        link.click();
+    }
+
+    document.getElementById('searchInput').addEventListener('keyup', filterTable);
+    document.getElementById('estadoFilter').addEventListener('change', filterTable);
+    document.getElementById('prioridadFilter').addEventListener('change', filterTable);
+</script>

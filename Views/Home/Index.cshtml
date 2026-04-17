@@ -1,0 +1,216 @@
+﻿@{
+    ViewData["Title"] = "Sistema de Gestión de Incidencias";
+}
+
+<div class="container mt-3">
+    <!-- Hero Section reducida -->
+    <div class="row justify-content-center mb-3">
+        <div class="col-12 text-center">
+            <div class="mb-2">
+                <i class="fas fa-tools fa-3x text-primary"></i>
+            </div>
+            <h2 class="fw-bold mb-1">
+                Gestión de <span class="text-primary">Incidencias Técnicas</span>
+            </h2>
+            <p class="text-muted small">
+                Plataforma centralizada para el registro, seguimiento y resolución de incidencias técnicas
+            </p>
+        </div>
+    </div>
+
+    <!-- Barra de Accesos Rápidos -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body py-2">
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <a href="@Url.Action("LoginTecnico", "Home")" class="btn btn-outline-success btn-sm px-3">
+                            <i class="fas fa-user-cog me-1"></i> Acceso Técnico
+                        </a>
+                        <a href="@Url.Action("LoginAdmin", "Home")" class="btn btn-outline-danger btn-sm px-3">
+                            <i class="fas fa-shield-alt me-1"></i> Acceso Administrador
+                        </a>
+                        <a href="@Url.Action("MisTickets", "Home")" class="btn btn-outline-info btn-sm px-3">
+                            <i class="fas fa-history me-1"></i> Mis Tickets
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensajes de alerta -->
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm py-2 small" role="alert">
+            <i class="fas fa-check-circle me-1"></i> @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm py-2 small" role="alert">
+            <i class="fas fa-exclamation-triangle me-1"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Tarjetas principales - 2 columnas -->
+    <div class="row g-3">
+        <!-- Tarjeta 1: Crear Ticket -->
+        <div class="col-12 col-md-6">
+            <div class="card h-100 border-0 shadow-sm hover-card">
+                <div class="card-header bg-primary text-white py-2 border-0">
+                    <h5 class="mb-0 text-center">
+                        <i class="fas fa-plus-circle me-1"></i> Reportar Incidencia
+                    </h5>
+                </div>
+                <div class="card-body text-center p-3">
+                    <div class="icon-circle bg-primary bg-opacity-10 mx-auto mb-2">
+                        <i class="fas fa-ticket-alt fa-2x text-primary"></i>
+                    </div>
+                    <p class="small text-muted mb-2">Crea un nuevo ticket para reportar un problema técnico.</p>
+                    <div class="feature-list text-start small text-muted mb-3">
+                        <div><i class="fas fa-check-circle text-success me-1"></i> Adjunta archivos</div>
+                        <div><i class="fas fa-check-circle text-success me-1"></i> Prioridades: Baja, Media, Alta, Crítica</div>
+                        <div><i class="fas fa-check-circle text-success me-1"></i> Seguimiento en tiempo real</div>
+                        <div><i class="fas fa-check-circle text-success me-1"></i> Respuestas de técnicos</div>
+                    </div>
+                    <a href="@Url.Action("CrearTicket", "Home")" class="btn btn-primary btn-sm w-100">
+                        <i class="fas fa-pen-alt me-1"></i> Crear Ticket
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta 2: Seguimiento -->
+        <div class="col-12 col-md-6">
+            <div class="card h-100 border-0 shadow-sm hover-card">
+                <div class="card-header bg-info text-white py-2 border-0">
+                    <h5 class="mb-0 text-center">
+                        <i class="fas fa-search me-1"></i> Seguimiento de Tickets
+                    </h5>
+                </div>
+                <div class="card-body text-center p-3">
+                    <div class="icon-circle bg-info bg-opacity-10 mx-auto mb-2">
+                        <i class="fas fa-eye fa-2x text-info"></i>
+                    </div>
+                    <p class="small text-muted mb-2">Consulta el estado de tu ticket con el número asignado.</p>
+                    <div class="feature-list text-start small text-muted mb-3">
+                        <div><i class="fas fa-check-circle text-success me-1"></i> Estado en tiempo real</div>
+                        <div><i class="fas fa-check-circle text-success me-1"></i> Historial de respuestas</div>
+                        <div><i class="fas fa-check-circle text-success me-1"></i> Archivos adjuntos visibles</div>
+                        <div><i class="fas fa-check-circle text-success me-1"></i> Trazabilidad completa</div>
+                    </div>
+                    <form asp-action="VerTicket" method="get">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="fas fa-ticket-alt text-muted"></i>
+                            </span>
+                            <input type="number" name="id" class="form-control border-start-0"
+                                   placeholder="Número de ticket" required min="1" />
+                            <button type="submit" class="btn btn-info btn-sm">
+                                <i class="fas fa-eye me-1"></i> Ver
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer stats -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <hr class="my-2">
+            <small class="text-muted">
+                <i class="fas fa-chart-line me-1"></i> Sistema de Gestión de Incidencias
+                <span class="mx-2">•</span>
+                <i class="fas fa-lock me-1"></i> Datos seguros
+                <span class="mx-2">•</span>
+                <i class="fas fa-headset me-1"></i> Soporte técnico
+            </small>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Estilos personalizados - TAMAÑOS NORMALES */
+    .hover-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .hover-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1) !important;
+        }
+
+    .icon-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .feature-list div {
+        margin-bottom: 4px;
+        font-size: 0.75rem;
+    }
+
+    .card-header {
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    .btn-sm {
+        font-size: 0.8rem;
+        border-radius: 20px;
+    }
+
+    .input-group-sm .form-control,
+    .input-group-sm .btn {
+        font-size: 0.8rem;
+    }
+
+    .input-group-text {
+        font-size: 0.8rem;
+    }
+
+    .alert {
+        font-size: 0.85rem;
+        padding: 0.5rem 1rem;
+    }
+
+    /* Animación al cargar */
+    .hover-card {
+        animation: fadeInUp 0.3s ease-out forwards;
+        opacity: 0;
+    }
+
+        .hover-card:nth-child(1) {
+            animation-delay: 0.05s;
+        }
+
+        .hover-card:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>

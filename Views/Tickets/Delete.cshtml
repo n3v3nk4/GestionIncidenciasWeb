@@ -1,0 +1,47 @@
+﻿@model GestionIncidenciasWeb.Models.Ticket
+
+@{
+    ViewData["Title"] = "Eliminar Ticket";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">Eliminar Ticket @Model.NumeroTicket</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="text-danger">¿Está seguro de eliminar este ticket?</h5>
+                    <p class="text-warning">Esta acción eliminará también todas las respuestas y archivos adjuntos.</p>
+
+                    <dl class="row">
+                        <dt class="col-sm-3">Título:</dt>
+                        <dd class="col-sm-9">@Model.Titulo</dd>
+
+                        <dt class="col-sm-3">Descripción:</dt>
+                        <dd class="col-sm-9">@Model.Descripcion</dd>
+
+                        <dt class="col-sm-3">Estado:</dt>
+                        <dd class="col-sm-9">@Model.Estado?.Nombre</dd>
+
+                        <dt class="col-sm-3">Prioridad:</dt>
+                        <dd class="col-sm-9">@Model.Prioridad?.Nombre</dd>
+
+                        <dt class="col-sm-3">Archivos:</dt>
+                        <dd class="col-sm-9">@(Model.ArchivosAdjuntos?.Count ?? 0) archivos adjuntos</dd>
+
+                        <dt class="col-sm-3">Respuestas:</dt>
+                        <dd class="col-sm-9">@(Model.Respuestas?.Count ?? 0) respuestas</dd>
+                    </dl>
+
+                    <form asp-action="Delete">
+                        <input type="hidden" asp-for="Id" />
+                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                        <a asp-action="AdminTickets" asp-controller="Home" class="btn btn-secondary">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

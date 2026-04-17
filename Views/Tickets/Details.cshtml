@@ -1,0 +1,221 @@
+﻿@model GestionIncidenciasWeb.Models.Ticket
+
+@{
+    ViewData["Title"] = "Detalles de Incidencia";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Mensajes de éxito/error -->
+            @if (TempData["Mensaje"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Mensaje"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-info-circle"></i> Detalles de Incidencia @Model.NumeroTicket</h4>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4 fw-bold">N° Ticket:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-secondary">@Model.NumeroTicket</span>
+                        </dd>
+
+                        <dt class="col-sm-4 fw-bold">@Html.DisplayNameFor(model => model.Titulo):</dt>
+                        <dd class="col-sm-8">@Model.Titulo</dd>
+
+                        <dt class="col-sm-4 fw-bold">@Html.DisplayNameFor(model => model.Descripcion):</dt>
+                        <dd class="col-sm-8">@Model.Descripcion</dd>
+
+                        <dt class="col-sm-4 fw-bold">@Html.DisplayNameFor(model => model.FechaCreacion):</dt>
+                        <dd class="col-sm-8">@Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        @if (Model.FechaActualizacion.HasValue)
+                        {
+                            <dt class="col-sm-4 fw-bold">@Html.DisplayNameFor(model => model.FechaActualizacion):</dt>
+                            <dd class="col-sm-8">@Model.FechaActualizacion.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+                        }
+
+                        <dt class="col-sm-4 fw-bold">Usuario Creador:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.UsuarioCreador != null)
+                            {
+                                @Model.UsuarioCreador.NombreCompleto
+                                <br />
+                                <small class="text-muted">@Model.UsuarioCreador.Email</small>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No disponible</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4 fw-bold">Técnico Asignado:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.TecnicoAsignado != null)
+                            {
+                                @Model.TecnicoAsignado.NombreCompleto
+                                <br />
+                                <small class="text-muted">@Model.TecnicoAsignado.Email</small>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Sin asignar</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4 fw-bold">Estado:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Estado != null)
+                            {
+                                switch (Model.Estado.Nombre)
+                                {
+                                    case "Abierto":
+                                        <span class="badge bg-warning text-dark">@Model.Estado.Nombre</span>
+                                        break;
+                                    case "En Proceso":
+                                        <span class="badge bg-info">@Model.Estado.Nombre</span>
+                                        break;
+                                    case "Derivado":
+                                        <span class="badge bg-primary">@Model.Estado.Nombre</span>
+                                        break;
+                                    case "Cerrado":
+                                        <span class="badge bg-success">@Model.Estado.Nombre</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@Model.Estado.Nombre</span>
+                                        break;
+                                }
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4 fw-bold">Prioridad:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Prioridad != null)
+                            {
+                                switch (Model.Prioridad.Nombre)
+                                {
+                                    case "Baja":
+                                        <span class="badge bg-success">@Model.Prioridad.Nombre</span>
+                                        break;
+                                    case "Media":
+                                        <span class="badge bg-info">@Model.Prioridad.Nombre</span>
+                                        break;
+                                    case "Alta":
+                                        <span class="badge bg-warning text-dark">@Model.Prioridad.Nombre</span>
+                                        break;
+                                    case "Crítica":
+                                        <span class="badge bg-danger">@Model.Prioridad.Nombre</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@Model.Prioridad.Nombre</span>
+                                        break;
+                                }
+                            }
+                        </dd>
+                    </dl>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Volver a la lista
+                        </a>
+                        <div>
+                            <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Editar
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model?.Id" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN DE RESPUESTAS -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-comments"></i> Historial de Respuestas</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Respuestas != null && Model.Respuestas.Any())
+                    {
+                        @foreach (var respuesta in Model.Respuestas.OrderBy(r => r.Fecha))
+                        {
+                            <div class="mb-3 p-3 @(respuesta.EsTecnico ? "bg-light border-start border-primary" : "bg-white border-start border-secondary")">
+                                <div class="d-flex justify-content-between">
+                                    <strong>
+                                        @if (respuesta.EsTecnico)
+                                        {
+                                            <span class="text-primary">👨‍💻 Técnico: @respuesta.Usuario?.NombreCompleto</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-secondary">👤 Usuario: @respuesta.Usuario?.NombreCompleto</span>
+                                        }
+                                    </strong>
+                                    <div>
+                                        <small class="text-muted me-2">@respuesta.Fecha.ToString("dd/MM/yyyy HH:mm")</small>
+                                        <a asp-controller="Respuestas" asp-action="Delete" asp-route-id="@respuesta.Id" class="text-danger" title="Eliminar respuesta">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                <p class="mt-2 mb-0">@respuesta.Contenido</p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            No hay respuestas aún para este ticket.
+                        </div>
+                    }
+
+                    <!-- FORMULARIO PARA AGREGAR RESPUESTA -->
+                    <hr />
+                    <h6><i class="fas fa-reply"></i> Agregar respuesta:</h6>
+                    <form asp-controller="Respuestas" asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ticketId" value="@Model.Id" />
+                        <div class="form-group mb-2">
+                            <textarea name="contenido" class="form-control" rows="3" placeholder="Escribe tu respuesta..." required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="esTecnico" class="form-check-input" value="true" id="esTecnico" />
+                                    <label class="form-check-label" for="esTecnico">
+                                        <i class="fas fa-user-cog"></i> Responder como técnico
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Enviar respuesta
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js"></script>
+}

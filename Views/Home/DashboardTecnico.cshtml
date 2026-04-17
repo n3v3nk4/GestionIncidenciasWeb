@@ -1,0 +1,142 @@
+﻿@{
+    ViewData["Title"] = "Panel de Técnico";
+    var ticketsAsignados = ViewBag.TicketsAsignados as List<GestionIncidenciasWeb.Models.Ticket>;
+    var ticketsDisponibles = ViewBag.TicketsDisponibles as List<GestionIncidenciasWeb.Models.Ticket>;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="fas fa-user-cog"></i> Panel de Técnico - @ViewBag.UsuarioNombre</h2>
+        <a asp-action="Logout" asp-controller="Account" class="btn btn-danger">
+            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+        </a>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success">@TempData["Mensaje"]</div>
+    }
+
+    <!-- Tickets Asignados -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-check-circle"></i> Mis Tickets Asignados</h5>
+        </div>
+        <div class="card-body">
+            @if (ticketsAsignados == null || !ticketsAsignados.Any())
+            {
+                <div class="alert alert-info">
+                    No tienes tickets asignados actualmente.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Ticket</th>
+                                <th>Título</th>
+                                <th>Usuario</th>
+                                <th>Estado</th>
+                                <th>Prioridad</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ticketsAsignados)
+                            {
+                                <tr>
+                                    <td><span class="badge bg-secondary">@item.NumeroTicket</span></td>
+                                    <td>@item.Titulo</td>
+                                    <td>@item.UsuarioCreador?.NombreCompleto</td>
+                                    <td>
+                                        @switch (item.Estado?.Nombre)
+                                        {
+                                            case "Abierto":
+                                                <span class="badge bg-warning text-dark">@item.Estado.Nombre</span>
+                                                break;
+                                            case "En Proceso":
+                                                <span class="badge bg-info">@item.Estado.Nombre</span>
+                                                break;
+                                            case "Derivado":
+                                                <span class="badge bg-primary">@item.Estado.Nombre</span>
+                                                break;
+                                            case "Cerrado":
+                                                <span class="badge bg-success">@item.Estado.Nombre</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@item.Estado?.Nombre</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>@item.Prioridad?.Nombre</td>
+                                    <td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <a asp-controller="Tickets" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Tickets Disponibles -->
+    <div class="card shadow">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-clock"></i> Tickets Disponibles</h5>
+        </div>
+        <div class="card-body">
+            @if (ticketsDisponibles == null || !ticketsDisponibles.Any())
+            {
+                <div class="alert alert-info">
+                    No hay tickets disponibles para asignar.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Ticket</th>
+                                <th>Título</th>
+                                <th>Usuario</th>
+                                <th>Prioridad</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ticketsDisponibles)
+                            {
+                                <tr>
+                                    <td><span class="badge bg-secondary">@item.NumeroTicket</span></td>
+                                    <td>@item.Titulo</td>
+                                    <td>@item.UsuarioCreador?.NombreCompleto</td>
+                                    <td>@item.Prioridad?.Nombre</td>
+                                    <td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <form asp-action="AsignarTicket" method="post" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="ticketId" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="fas fa-hand-pointer"></i> Asignarme
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,90 @@
+﻿@model IEnumerable<GestionIncidenciasWeb.Models.Ticket>
+
+@{
+    ViewData["Title"] = "Mis Tickets";
+    var correo = ViewBag.Correo as string;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-history me-2"></i> Mis Tickets</h4>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(ViewBag.Error))
+                    {
+                        <div class="alert alert-danger">@ViewBag.Error</div>
+                    }
+
+                    <form method="post" class="mb-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            <input type="email" name="correo" class="form-control" 
+                                   placeholder="Ingrese su correo institucional" required />
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i> Buscar
+                            </button>
+                        </div>
+                    </form>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i> 
+                            Mostrando tickets para: <strong>@correo</strong>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Ticket</th>
+                                        <th>Título</th>
+                                        <th>Estado</th>
+                                        <th>Prioridad</th>
+                                        <th>Fecha</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var t in Model)
+                                    {
+                                        <tr>
+                                            <td><span class="badge bg-secondary">@t.NumeroTicket</span></td>
+                                            <td>@t.Titulo</td>
+                                            <td>
+                                                <span class="badge @(t.Estado?.Nombre switch {
+                                                    "Abierto" => "bg-warning text-dark",
+                                                    "En Proceso" => "bg-info",
+                                                    "Derivado" => "bg-primary",
+                                                    "Cerrado" => "bg-success",
+                                                    _ => "bg-secondary"
+                                                })">@t.Estado?.Nombre</span>
+                                            </td>
+                                            <td>@t.Prioridad?.Nombre</td>
+                                            <td>@t.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                <a asp-action="VerTicket" asp-route-id="@t.Id" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i> Ver
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else if (Model != null && !Model.Any() && !string.IsNullOrEmpty(correo))
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            No se encontraron tickets para el correo: <strong>@correo</strong>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

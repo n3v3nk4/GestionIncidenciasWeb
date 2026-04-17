@@ -1,0 +1,105 @@
+﻿@{
+    ViewData["Title"] = "Reportar Incidencia";
+    var prioridades = ViewBag.Prioridades as List<GestionIncidenciasWeb.Models.Prioridad>;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus-circle"></i> Reportar Nueva Incidencia</h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Error"]</div>
+                    }
+
+                    <form asp-action="CrearTicket" method="post" enctype="multipart/form-data">
+                        <!-- Datos del solicitante -->
+                        <div class="card bg-light mb-3">
+                            <div class="card-header">
+                                <i class="fas fa-user-circle me-1"></i> Datos del solicitante
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Nombre completo <span class="text-danger">*</span></label>
+                                        <input type="text" name="nombreSolicitante" class="form-control"
+                                               placeholder="Ej: Juan Pérez González" required />
+                                        <small class="text-muted">Ingrese su nombre completo</small>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Correo institucional <span class="text-danger">*</span></label>
+                                        <input type="email" name="correoSolicitante" class="form-control"
+                                               placeholder="ejemplo@instituto.cl" required />
+                                        <small class="text-muted">Recibirá la confirmación en este correo</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Datos del problema -->
+                        <div class="card bg-light mb-3">
+                            <div class="card-header">
+                                <i class="fas fa-tools me-1"></i> Detalle del problema
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Título del problema <span class="text-danger">*</span></label>
+                                    <input type="text" name="titulo" class="form-control"
+                                           placeholder="Ej: Computador no enciende, Impresora atascada, etc." required />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Descripción detallada <span class="text-danger">*</span></label>
+                                    <textarea name="descripcion" class="form-control" rows="5"
+                                              placeholder="Describa el problema en detalle..." required></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Prioridad <span class="text-danger">*</span></label>
+                                    <select name="prioridadId" class="form-control" required>
+                                        <option value="">Seleccione prioridad</option>
+                                        @if (prioridades != null)
+                                        {
+                                            @foreach (var p in prioridades)
+                                            {
+                                                <option value="@p.Id">@p.Nombre</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Archivos adjuntos -->
+                        <div class="card bg-light mb-3">
+                            <div class="card-header">
+                                <i class="fas fa-paperclip me-1"></i> Archivos adjuntos (opcional)
+                            </div>
+                            <div class="card-body">
+                                <input type="file" name="archivos" class="form-control" multiple
+                                       accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt" />
+                                <small class="text-muted">
+                                    Formatos permitidos: JPG, PNG, GIF, PDF, DOC, DOCX, XLS, XLSX, TXT.
+                                    Tamaño máximo por archivo: 10MB. Puede seleccionar múltiples archivos.
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Enviar Reporte
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

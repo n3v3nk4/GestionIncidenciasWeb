@@ -1,0 +1,428 @@
+﻿@{
+    ViewData["Title"] = "Panel del Técnico";
+    var ticketsEnProgreso = ViewBag.TicketsEnProgreso as List<GestionIncidenciasWeb.Models.Ticket>;
+    var ticketsCerrados = ViewBag.TicketsCerrados as List<GestionIncidenciasWeb.Models.Ticket>;
+    var ticketsDisponibles = ViewBag.TicketsDisponibles as List<GestionIncidenciasWeb.Models.Ticket>;
+    var tecnicoNombre = ViewBag.TecnicoNombre as string;
+}
+
+<div class="container mt-4">
+    <!-- Header Profesional -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="display-5 fw-bold">
+                        <i class="fas fa-user-cog text-primary me-2"></i> 
+                        Panel de <span class="text-primary">@(tecnicoNombre ?? "Técnico")</span>
+                    </h1>
+                    <p class="text-muted">Gestiona los tickets asignados y responde a los usuarios</p>
+                </div>
+                <div>
+                    <span class="badge bg-primary fs-6 me-2">
+                        <i class="fas fa-clock me-1"></i> En Progreso: @(ticketsEnProgreso?.Count ?? 0)
+                    </span>
+                    <span class="badge bg-success fs-6 me-2">
+                        <i class="fas fa-check-circle me-1"></i> Cerrados: @(ticketsCerrados?.Count ?? 0)
+                    </span>
+                    <span class="badge bg-warning fs-6">
+                        <i class="fas fa-inbox me-1"></i> Disponibles: @(ticketsDisponibles?.Count ?? 0)
+                    </span>
+                    <a asp-action="LogoutTecnico" class="btn btn-outline-danger ms-3">
+                        <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensajes de alerta -->
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Tabs Profesionales -->
+    <ul class="nav nav-tabs mb-4" id="ticketTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="progreso-tab" data-bs-toggle="tab" data-bs-target="#progreso" type="button" role="tab">
+                <i class="fas fa-tasks text-primary me-2"></i>
+                En Progreso
+                <span class="badge bg-primary ms-2">@(ticketsEnProgreso?.Count ?? 0)</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="disponibles-tab" data-bs-toggle="tab" data-bs-target="#disponibles" type="button" role="tab">
+                <i class="fas fa-clock text-warning me-2"></i>
+                Disponibles
+                <span class="badge bg-warning text-dark ms-2">@(ticketsDisponibles?.Count ?? 0)</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="cerrados-tab" data-bs-toggle="tab" data-bs-target="#cerrados" type="button" role="tab">
+                <i class="fas fa-archive text-success me-2"></i>
+                Cerrados
+                <span class="badge bg-success ms-2">@(ticketsCerrados?.Count ?? 0)</span>
+            </button>
+        </li>
+    </ul>
+
+    <!-- Contenido de las Tabs -->
+    <div class="tab-content" id="ticketTabsContent">
+        
+        <!-- ==================== TAB 1: TICKETS EN PROGRESO ==================== -->
+        <div class="tab-pane fade show active" id="progreso" role="tabpanel">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    @if (ticketsEnProgreso == null || !ticketsEnProgreso.Any())
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                            <h5 class="text-muted">¡No tienes tickets en progreso!</h5>
+                            <p class="text-muted">Revisa la pestaña "Disponibles" para asignarte tickets.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row g-4">
+                            @foreach (var ticket in ticketsEnProgreso)
+                            {
+                                <div class="col-12">
+                                    <div class="card border-0 shadow-sm hover-card">
+                                        <div class="card-body">
+                                            <!-- Cabecera -->
+                                            <div class="d-flex justify-content-between align-items-start flex-wrap mb-3">
+                                                <div>
+                                                    <h5 class="mb-1">
+                                                        <span class="badge bg-secondary me-2">@(ticket?.NumeroTicket ?? "N/A")</span>
+                                                        <span class="fw-bold">@(ticket?.Titulo ?? "Sin título")</span>
+                                                    </h5>
+                                                    <div class="mt-2">
+                                                        <span class="badge @(ticket?.Prioridad?.Nombre switch {
+                                                            "Baja" => "bg-success",
+                                                            "Media" => "bg-info",
+                                                            "Alta" => "bg-warning text-dark",
+                                                            "Crítica" => "bg-danger",
+                                                            _ => "bg-secondary"
+                                                        }) me-2">
+                                                            <i class="fas fa-flag me-1"></i> @(ticket?.Prioridad?.Nombre ?? "Media")
+                                                        </span>
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-user me-1"></i> @(ticket?.UsuarioCreador?.NombreCompleto ?? "Desconocido")
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <span class="badge @(ticket?.Estado?.Nombre switch {
+                                                        "Abierto" => "bg-warning text-dark",
+                                                        "En Proceso" => "bg-info",
+                                                        "Derivado" => "bg-primary",
+                                                        "Cerrado" => "bg-success",
+                                                        _ => "bg-secondary"
+                                                    }) fs-6">
+                                                        <i class="fas @(ticket?.Estado?.Nombre == "Cerrado" ? "fa-check-circle" : "fa-spinner") me-1"></i>
+                                                        @(ticket?.Estado?.Nombre ?? "Abierto")
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Descripción -->
+                                            <div class="mb-3 p-3 bg-light rounded">
+                                                <p class="mb-0">@(ticket?.Descripcion ?? "Sin descripción")</p>
+                                            </div>
+
+                                            <!-- Archivos adjuntos -->
+                                            @if (ticket?.ArchivosAdjuntos != null && ticket.ArchivosAdjuntos.Any())
+                                            {
+                                                <div class="mb-3">
+                                                    <small class="text-muted"><i class="fas fa-paperclip me-1"></i> Adjuntos:</small>
+                                                    <div class="mt-1">
+                                                        @foreach (var a in ticket.ArchivosAdjuntos.Where(a => a != null))
+                                                        {
+                                                            <a href="@(a?.RutaArchivo ?? "#")" target="_blank" class="badge bg-info text-decoration-none me-1">
+                                                                <i class="fas @(a?.EsImagen == true ? "fa-image" : "fa-file") me-1"></i>
+                                                                @(a?.NombreArchivo?.Length > 20 ? a.NombreArchivo.Substring(0, 20) + "..." : a?.NombreArchivo ?? "Archivo")
+                                                            </a>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            }
+
+                                            <!-- Respuestas existentes -->
+                                            @if (ticket?.Respuestas != null && ticket.Respuestas.Any())
+                                            {
+                                                <div class="mb-3">
+                                                    <small class="text-muted"><i class="fas fa-comments me-1"></i> Historial:</small>
+                                                    <div class="mt-2" style="max-height: 150px; overflow-y: auto;">
+                                                        @foreach (var r in ticket.Respuestas.Where(r => r != null).OrderBy(r => r.Fecha))
+                                                        {
+                                                            <div class="response-item mb-2 p-2 @(r.EsTecnico ? "bg-primary bg-opacity-10 border-start border-primary" : "bg-light")">
+                                                                <div class="d-flex justify-content-between">
+                                                                    <small class="fw-bold">@(r.EsTecnico ? "👨‍💻 Tú (Técnico)" : "👤 Usuario")</small>
+                                                                    <small class="text-muted">@(r?.Fecha.ToString("dd/MM/yyyy HH:mm") ?? "")</small>
+                                                                </div>
+                                                                <p class="mb-0 mt-1">@(r?.Contenido ?? "")</p>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            }
+
+                                            <!-- Formulario para responder y gestionar estado -->
+                                            <div class="row g-2 mt-2">
+                                                <div class="col-md-8">
+                                                    <form asp-action="ResponderTicket" method="post" class="d-flex gap-2">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="ticketId" value="@(ticket?.Id ?? 0)" />
+                                                        <input type="text" name="contenido" class="form-control" 
+                                                               placeholder="✏️ Escribe una respuesta..." required />
+                                                        <button type="submit" class="btn btn-primary">
+                                                            <i class="fas fa-paper-plane me-1"></i> Enviar
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="d-flex gap-2">
+                                                        <form asp-action="ActualizarEstadoTicket" method="post" class="flex-grow-1">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="ticketId" value="@(ticket?.Id ?? 0)" />
+                                                            <select name="estadoId" class="form-select" onchange="this.form.submit()" style="cursor: pointer;">
+                                                                @if (ticket?.EstadoId == 1) { <option value="1" selected>🟡 Abierto</option> }
+                                                                else { <option value="1">🟡 Abierto</option> }
+
+                                                                @if (ticket?.EstadoId == 2) { <option value="2" selected>🔵 En Proceso</option> }
+                                                                else { <option value="2">🔵 En Proceso</option> }
+
+                                                                @if (ticket?.EstadoId == 3) { <option value="3" selected>🟣 Derivado</option> }
+                                                                else { <option value="3">🟣 Derivado</option> }
+
+                                                                @if (ticket?.EstadoId == 4) { <option value="4" selected>🟢 Cerrado</option> }
+                                                                else { <option value="4">🟢 Cerrado</option> }
+                                                            </select>
+                                                        </form>
+                                                        <a asp-action="VerTicket" asp-route-id="@(ticket?.Id ?? 0)" 
+                                                           class="btn btn-outline-secondary" title="Ver detalle completo">
+                                                            <i class="fas fa-external-link-alt"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: TICKETS DISPONIBLES ==================== -->
+        <div class="tab-pane fade" id="disponibles" role="tabpanel">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    @if (ticketsDisponibles == null || !ticketsDisponibles.Any())
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted">No hay tickets disponibles</h5>
+                            <p class="text-muted">Todos los tickets han sido asignados.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row g-4">
+                            @foreach (var ticket in ticketsDisponibles)
+                            {
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="card border-0 shadow-sm h-100 hover-card">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <span class="badge bg-secondary fs-6">@(ticket?.NumeroTicket ?? "N/A")</span>
+                                                <span class="badge @(ticket?.Prioridad?.Nombre switch {
+                                                    "Baja" => "bg-success",
+                                                    "Media" => "bg-info",
+                                                    "Alta" => "bg-warning text-dark",
+                                                    "Crítica" => "bg-danger",
+                                                    _ => "bg-secondary"
+                                                })">
+                                                    <i class="fas fa-flag me-1"></i> @(ticket?.Prioridad?.Nombre ?? "Media")
+                                                </span>
+                                            </div>
+                                            <h6 class="fw-bold mb-2">@(ticket?.Titulo ?? "Sin título")</h6>
+                                            <p class="small text-muted mb-2">@(ticket?.Descripcion?.Length > 80 ? ticket.Descripcion.Substring(0, 80) + "..." : ticket?.Descripcion ?? "")</p>
+                                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-user me-1"></i> @(ticket?.UsuarioCreador?.NombreCompleto?.Split(' ')[0] ?? "Usuario")
+                                                </small>
+                                                <form asp-action="AsignarTicket" method="post">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="ticketId" value="@(ticket?.Id ?? 0)" />
+                                                    <button type="submit" class="btn btn-sm btn-success">
+                                                        <i class="fas fa-hand-pointer me-1"></i> Asignarme
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: TICKETS CERRADOS ==================== -->
+        <div class="tab-pane fade" id="cerrados" role="tabpanel">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    @if (ticketsCerrados == null || !ticketsCerrados.Any())
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-archive fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted">No hay tickets cerrados</h5>
+                            <p class="text-muted">Los tickets que cierres aparecerán aquí.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row g-4">
+                            @foreach (var ticket in ticketsCerrados)
+                            {
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="card border-0 shadow-sm h-100 hover-card opacity-75">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <span class="badge bg-secondary">@(ticket?.NumeroTicket ?? "N/A")</span>
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check-circle me-1"></i> Cerrado
+                                                </span>
+                                            </div>
+                                            <h6 class="fw-bold mb-2">@(ticket?.Titulo ?? "Sin título")</h6>
+                                            <p class="small text-muted mb-2">@(ticket?.Descripcion?.Length > 80 ? ticket.Descripcion.Substring(0, 80) + "..." : ticket?.Descripcion ?? "")</p>
+                                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar-alt me-1"></i> @(ticket?.FechaCreacion.ToString("dd/MM/yyyy") ?? "")
+                                                </small>
+                                                <a asp-action="VerTicket" asp-route-id="@(ticket?.Id ?? 0)" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="fas fa-eye"></i> Ver
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .nav-tabs .nav-link {
+        font-weight: 600;
+        color: #4a5568;
+        border: none;
+        padding: 12px 24px;
+        transition: all 0.3s ease;
+    }
+    
+    .nav-tabs .nav-link:hover {
+        background-color: #f7fafc;
+        border-radius: 12px;
+        color: #2d3748;
+    }
+    
+    .nav-tabs .nav-link.active {
+        color: #3182ce;
+        background-color: transparent;
+        border-bottom: 3px solid #3182ce;
+    }
+    
+    .hover-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border-radius: 16px;
+    }
+    
+    .hover-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.1) !important;
+    }
+    
+    .response-item {
+        border-radius: 12px;
+        transition: all 0.2s ease;
+    }
+    
+    .response-item:hover {
+        background-color: #e2e8f0 !important;
+    }
+    
+    .form-select, .form-control {
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+    
+    .form-select:focus, .form-control:focus {
+        border-color: #3182ce;
+        box-shadow: 0 0 0 3px rgba(49,130,206,0.1);
+    }
+    
+    .btn {
+        border-radius: 12px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+    
+    .badge {
+        font-weight: 500;
+        border-radius: 20px;
+        padding: 6px 12px;
+    }
+    
+    .card {
+        border-radius: 20px;
+    }
+    
+    .opacity-75 {
+        opacity: 0.75;
+    }
+</style>
+
+<script>
+    // Mantener la pestaña activa después de enviar formularios
+    document.addEventListener('DOMContentLoaded', function() {
+        const activeTab = localStorage.getItem('activeTab');
+        if (activeTab) {
+            const tabButton = document.querySelector(`button[data-bs-target="${activeTab}"]`);
+            if (tabButton) {
+                const tab = new bootstrap.Tab(tabButton);
+                tab.show();
+            }
+        }
+        
+        document.querySelectorAll('button[data-bs-toggle="tab"]').forEach(button => {
+            button.addEventListener('shown.bs.tab', event => {
+                localStorage.setItem('activeTab', event.target.getAttribute('data-bs-target'));
+            });
+        });
+    });
+</script>
